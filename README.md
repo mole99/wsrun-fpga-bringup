@@ -1,6 +1,14 @@
 # wafer.space FABulous FPGA Bringup
 
-This repository contains resources and examples to bring up the [gf180mcu FABulous FPGA](https://github.com/mole99/gf180mcu-fabulous-fpga) using the [waferspace-main-pcb](https://github.com/mole99/waferspace-main-pcb).
+This repository contains the resources and example designs needed to set up the various wafer.space FABulous FPGAs I designed.
+
+- [wsrun1-fabulous-fpga](https://github.com/mole99/wsrun1-fabulous-fpga)
+- [wsrun2-fabulous-fpga](https://github.com/mole99/wsrun2-fabulous-fpga)
+- [wsrun3-fabulous-fpga](https://github.com/mole99/wsrun3-fabulous-fpga)
+
+For the bring-up I use my [waferspace-main-pcb](https://github.com/mole99/waferspace-main-pcb) as the development board.
+
+You can find the per-chip setup in the respective `wsrunx` directory.
 
 ## Prerequisites
 
@@ -71,5 +79,7 @@ python3 -m there rm /myfile.txt
 Make sure to push the file structure in `wsrun1/board/` to the waferspace-main-pcb. See `wsrun1/README.md` for more information.
 
 ## License
+
+Copyright Leo Moser
 
 Unless otherwise stated, the examples and source code are licensed under the Apache 2.0 License.

@@ -1,15 +1,14 @@
 # gf180mcu FABulous FPGA
 
-This folder contains resources and examples to bring up [gf180mcu FABulous FPGA](github.com/mole99/gf180mcu-fabulous-fpga).
+This folder contains resources and examples to bring up [wsrun1-fabulous-fpga](https://github.com/mole99/wsrun1-fabulous-fpga).
 
-The following board was used:
-
-- https://github.com/mole99/waferspace-main-pcb
+The following board was used: https://github.com/mole99/waferspace-main-pcb
 
 Important Pins:
 
-| project_clk  | GPIO0  |                         |
+| Name         | RP GPIO | Description            |
 |--------------|--------|-------------------------|
+| project_clk  | GPIO0  |                         |
 | project_rst  | GPIO1  | (active low)            |
 | FPGA_MODE    | GPIO2  | (0=active SPI, 1=passive SPI) |
 | FPGA_BUSY    | GPIO3  | Configuration module is busy |
@@ -54,3 +53,5 @@ python3 -m there run board/main.py
 ```
 
 To view VGA output, plug a [Tiny VGA](https://github.com/mole99/tiny-vga) into one of the GPIO banks.
+
+Note: The Run 1 FPGA is probably not fast enough for VGA at 3.3V.
