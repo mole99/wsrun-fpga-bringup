@@ -1,0 +1,117 @@
+# Paths
+PDK 			?= gf180mcuD
+FABRIC 			?= classic_fabric_wsrun2
+TILE_LIBRARY		?= classic
+FABULOUS_ROOT 		?= $(abspath ../../../fabulous)
+PCF_CONSTRAINTS 		?= $(abspath $(FABULOUS_ROOT)/constraints.pcf)
+TOP 			?= top_wrapper
+#CORNER			?= nom_typ_1p20V_25C
+FABRIC_UPPER             = $(shell echo $(FABRIC) | tr  '[:lower:]' '[:upper:]')
+
+# Available flip-flops and init value
+FFS                     ?= -ff "\$$_DFF_P_" x \
+			   -ff "\$$_DFFE_PP_" x \
+			   -ff "\$$_SDFF_PP?_" x \
+			   -ff "\$$_SDFFE_PP?P_" x \
+			   -ff "\$$_DLATCH_?_" x
+
+$(info $(PDK))
+$(info $(FABRIC))
+$(info $(TILE_LIBRARY))
+
+EXTRA_PLIBS_PATH 	 = -extra-plib ../../primitives/prims.v \
+			   -extra-plib ../../primitives/GF_IOBUF.v \
+			   -extra-plib ../../primitives/GBUF.v \
+   			   -extra-plib ../../primitives/SYS_RESET.v \
+   			   -extra-plib ../../primitives/RAM_32x4_2R_1W.v \
+			   -extra-plib ../../primitives/WARMBOOT.v
+
+EXTRA_MAPS_PATH		 = -extra-map ../../techmap/lut_map.v \
+			   -extra-map ../../techmap/ff_map.v \
+			   -extra-map ../../techmap/GF_IOBUF_map.v \
+			   -extra-map ../../techmap/RAM_32x4_2R_1W_map.v
+
+EXTRA_MLIBMAPS_PATH	 = -extra-mlibmap ../../memlib/RAM_32x4_2R_1W_lib.txt
+
+CLKBUF_MAP_PATH		 = -clkbuf-map ../../techmap/GBUF_map.v
+
+BIT_GEN 			?= ../../scripts/bit_gen.py
+BIT_TO_HEX 		?= ../../scripts/bit_to_hex.py
+
+all: synth pnr bitstream hex
+
+synth:
+	yosys \
+	-p \
+	"synth_fabulous \
+	-top $(TOP) \
+	-lut 4 \
+	-carry ha \
+	-complex-dff \
+	$(FFS) \
+	$(MULTIPLIER_MAP_PATH) \
+	$(EXTRA_PLIBS_PATH) \
+	$(EXTRA_MAPS_PATH) \
+	$(EXTRA_MLIBMAPS_PATH) \
+	$(CLKBUF_MAP_PATH) ; \
+	show -format dot -prefix $(TOP); \
+	write_json -noscopeinfo $(TOP).json; \
+	" \
+	--define $(FABRIC_UPPER) $(RTL)
+.PHONY: synth
+
+pnr:
+	FAB_ROOT=$(FABULOUS_ROOT) \
+	nextpnr-generic \
+	--ignore-loops \
+	--uarch fabulous \
+	--json $(TOP).json \
+	--write $(TOP)_out.json \
+	-o fasm=$(TOP).fasm \
+	--verbose \
+	--log $(TOP)_log.txt \
+	--timing-allow-fail \
+	-o pcf=$(PCF_CONSTRAINTS)
+.PHONY: pnr
+
+bitstream:
+	python3 $(BIT_GEN) \
+	-genBitstream \
+	$(TOP).fasm \
+	$(FABULOUS_ROOT)/bitStreamSpec.bin \
+	$(TOP).bit
+.PHONY: bitstream
+
+hex:
+	python3 $(BIT_TO_HEX) \
+	$(TOP).bit \
+	$(TOP).hex
+.PHONY: hex
+
+copy:
+	cp $(TOP).bit ../../../board/bitstreams/$(TOP).bit
+.PHONY: copy
+
+clean:
+	rm -rf $(TOP).json
+	rm -rf $(TOP)_out.json
+	rm -rf $(TOP).fasm
+	rm -rf $(TOP)_log.txt
+	rm -rf $(TOP).bit
+	rm -rf $(TOP).hex
+	rm -rf $(TOP).vh
+	rm -rf $(TOP).vhd
+	rm -rf $(TOP).csv
+	rm -rf $(TOP).dot
+.PHONY: clean
+
+help:
+	@echo "Commands:"
+	@echo " synth           ... Synthesize the user design"
+	@echo " pnr             ... Run Place and Route"
+	@echo " bit             ... Generate the bitstream"
+	@echo " hex             ... Convert bitstream to hex"
+	@echo " copy            ... Copy bitstream to boards/ directory"
+	@echo " clean           ... Delete all generated files"
+	@echo " help            ... Show this help message"
+.phony: help
