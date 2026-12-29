@@ -54,7 +54,6 @@ pnr:
 	FAB_ROOT=$(FABULOUS_ROOT) \
 	nextpnr-generic \
 	--uarch fabulous \
-	--seed 43 \
 	--json $(TOP).json \
 	--write $(TOP)_out.json \
 	-o fasm=$(TOP).fasm \
