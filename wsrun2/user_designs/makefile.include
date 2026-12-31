@@ -19,6 +19,10 @@ $(info $(PDK))
 $(info $(FABRIC))
 $(info $(TILE_LIBRARY))
 
+CELLS_MAP		 = -cells-map ../../techmap/cells_map.v
+
+ARITH_MAP		 = -arith-map ../../techmap/arith_map.v
+
 EXTRA_PLIBS_PATH 	 = -extra-plib ../../primitives/prims.v \
 			   -extra-plib ../../primitives/GF_IOBUF.v \
 			   -extra-plib ../../primitives/GBUF.v \
@@ -26,8 +30,7 @@ EXTRA_PLIBS_PATH 	 = -extra-plib ../../primitives/prims.v \
    			   -extra-plib ../../primitives/RAM_32x4_2R_1W.v \
 			   -extra-plib ../../primitives/WARMBOOT.v
 
-EXTRA_MAPS_PATH		 = -extra-map ../../techmap/lut_map.v \
-			   -extra-map ../../techmap/ff_map.v \
+EXTRA_MAPS_PATH		 = -extra-map ../../techmap/ff_map.v \
 			   -extra-map ../../techmap/GF_IOBUF_map.v \
 			   -extra-map ../../techmap/RAM_32x4_2R_1W_map.v
 
@@ -47,8 +50,9 @@ synth:
 	-top $(TOP) \
 	-lut 4 \
 	-carry ha \
-	-complex-dff \
 	$(FFS) \
+	$(CELLS_MAP) \
+	$(ARITH_MAP) \
 	$(MULTIPLIER_MAP_PATH) \
 	$(EXTRA_PLIBS_PATH) \
 	$(EXTRA_MAPS_PATH) \
@@ -68,10 +72,11 @@ pnr:
 	--json $(TOP).json \
 	--write $(TOP)_out.json \
 	-o fasm=$(TOP).fasm \
+	-o corner=$(CORNER) \
+	-o pcf=$(PCF_CONSTRAINTS)
 	--verbose \
 	--log $(TOP)_log.txt \
-	--timing-allow-fail \
-	-o pcf=$(PCF_CONSTRAINTS)
+	--timing-allow-fail
 .PHONY: pnr
 
 bitstream:
